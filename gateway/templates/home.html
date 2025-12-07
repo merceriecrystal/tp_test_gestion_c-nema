@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Gateway - Cinema</title>
+    <style>
+      :root{--bg:#f6f8fa;--card:#ffffff;--accent:#2b8cff;--muted:#6b7280}
+      body{font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#0f172a}
+      header{background:linear-gradient(90deg,#0f172a,#0747a6);color:#fff;padding:20px}
+      .container{max-width:1000px;margin:20px auto;padding:16px}
+      .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+      .card{background:var(--card);border-radius:8px;padding:16px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+      a.service-link{color:var(--accent);font-weight:600;text-decoration:none}
+      code{background:#eef2ff;padding:4px 8px;border-radius:6px;color:#0b1220}
+      footer{max-width:1000px;margin:20px auto;color:var(--muted);font-size:13px}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1 style="margin:0">Gateway — Cinema</h1>
+        <div style="font-size:14px;opacity:0.9">Accueil central et proxy pour les microservices</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid">
+        {% for s in services %}
+        <article class="card">
+          <h3 style="margin:0">{{ s.name }}</h3>
+          <p style="margin:8px 0;color:var(--muted)">Service interne: <code>{{ s.internal }}</code></p>
+          <p style="margin:8px 0"><a class="service-link" href="{{ s.url }}" target="_blank">Ouvrir (port local)</a></p>
+          <p style="margin-top:12px;font-size:13px;color:var(--muted)">Proxy example: <code>/api/{{ loop.index0 == 0 and 'movies' or (loop.index0 == 1 and 'sale' or (loop.index0 == 2 and 'science' or 'reservation')) }}/&lt;path&gt;</code></p>
+        </article>
+        {% endfor %}
+      </section>
+
+      
+    </main>
+
+    <footer>
+      <div class="container">Developpement — microservices Flask · Ports locaux exposés</div>
+    </footer>
+  </body>
+</html>
+

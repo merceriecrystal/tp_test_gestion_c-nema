@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Les Films</title>
+    <style>
+      :root{--bg:#fafafa;--card:#fff;--accent:#1f6feb;--muted:#6b7280}
+      body{font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#0f172a}
+      header{background:var(--accent);color:#fff;padding:18px}
+      .container{max-width:900px;margin:18px auto;padding:12px}
+      .layout{display:grid;grid-template-columns:1fr 360px;gap:18px}
+      .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+      .btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+      input,select{width:100%;padding:8px;margin-top:6px;border:1px solid #e6e9ef;border-radius:6px}
+      ul.list{list-style:none;padding:0;margin:0}
+      ul.list li{padding:10px;border-bottom:1px solid #f1f5f9}
+      .muted{color:var(--muted);font-size:13px}
+      @media(max-width:800px){.layout{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container"><h1 style="margin:0">Catalogue — Films</h1></div>
+    </header>
+
+    <main class="container">
+      <div class="layout">
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h2 style="margin:0;font-size:18px">Films</h2>
+            <button class="btn" id="refresh">Actualiser</button>
+          </div>
+          <ul id="movies" class="list"></ul>
+        </section>
+
+        <aside class="card">
+          <h3 style="margin-top:0">Ajouter un film</h3>
+          <form id="form">
+            <label>Titre <input name="title" required></label>
+            <label>Réalisateur <input name="director"></label>
+            <label>Année <input name="year" type="number"></label>
+            <div style="margin-top:12px"><button class="btn" type="submit">Ajouter</button></div>
+          </form>
+          <p class="muted" style="margin-top:12px">Utilisez ces IDs pour créer des séances via le service <code>/sessions</code>.</p>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+    const listEl = document.getElementById('movies');
+    async function load(){
+      listEl.innerHTML = '<li class="muted">Chargement...</li>'
+      const res = await fetch('/movies');
+      const data = await res.json();
+      listEl.innerHTML = '';
+      if(!Array.isArray(data)){ listEl.innerHTML = '<li class="muted">Erreur</li>'; return }
+      data.forEach(m => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${m.title}</strong><div class="muted">${m.director || ''} • ${m.year || ''} — id:${m.id}</div>`;
+        listEl.appendChild(li);
+      })
+    }
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const f = e.target;
+      const body = {title: f.title.value, director: f.director.value, year: f.year.value || null};
+      const res = await fetch('/movies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.status===201){ f.reset(); load(); } else { alert('Erreur lors de l\'ajout') }
+    })
+    load();
+    </script>
+  </body>
+</html>

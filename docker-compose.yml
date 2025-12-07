@@ -1,0 +1,55 @@
+version: '3.8'
+services:
+  les_filme:
+    build:
+      context: './les filme'
+    container_name: les_filme
+    ports:
+      - '5000:5000'
+    volumes:
+      - ./les filme:/app
+
+  sale:
+    build:
+      context: ./sale
+    container_name: sale_service
+    ports:
+      - '5001:5001'
+    volumes:
+      - ./sale:/app
+
+  science:
+    build:
+      context: ./science
+    container_name: science_service
+    ports:
+      - '5002:5002'
+    volumes:
+      - ./science:/app
+
+  reservation:
+    build:
+      context: ./reservation
+    container_name: reservation_service
+    ports:
+      - '5003:5003'
+    volumes:
+      - ./reservation:/app
+    depends_on:
+      - les_filme
+    environment:
+      - LES_FILME_URL=http://les_filme:5000
+
+  gateway:
+    build:
+      context: ./gateway
+    container_name: gateway_service
+    ports:
+      - '8000:8000'
+    depends_on:
+      - les_filme
+      - sale
+      - science
+      - reservation
+    volumes:
+      - ./gateway:/app

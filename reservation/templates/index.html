@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Réservations</title>
+    <style>
+      :root{--bg:#fafafa;--card:#fff;--accent:#1f6feb;--muted:#6b7280}
+      body{font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#0f172a}
+      header{background:var(--accent);color:#fff;padding:18px}
+      .container{max-width:900px;margin:18px auto;padding:12px}
+      .layout{display:grid;grid-template-columns:1fr 360px;gap:18px}
+      .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+      .btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+      input,select{width:100%;padding:8px;margin-top:6px;border:1px solid #e6e9ef;border-radius:6px}
+      ul.list{list-style:none;padding:0;margin:0}
+      ul.list li{padding:10px;border-bottom:1px solid #f1f5f9}
+      .muted{color:var(--muted);font-size:13px}
+      @media(max-width:800px){.layout{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container"><h1 style="margin:0">Réservations</h1></div>
+    </header>
+
+    <main class="container">
+      <div class="layout">
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h2 style="margin:0;font-size:18px">Liste des réservations</h2>
+            <button class="btn" id="refresh">Actualiser</button>
+          </div>
+          <ul id="reservations" class="list"></ul>
+        </section>
+
+        <aside class="card">
+          <h3 style="margin-top:0">Réserver une place</h3>
+          <form id="form">
+            {% if movies and movies|length > 0 %}
+            <label>Film
+              <select name="session_id" required>
+                <option value="">-- Choisir un film --</option>
+                {% for m in movies %}
+                <option value="{{ m.id }}">{{ m.title }} ({{ m.year or '' }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            {% else %}
+            <label>Session ID <input name="session_id" type="number" required></label>
+            <p class="muted">Impossible de charger la liste des films — entrez l'ID de la séance manuellement.</p>
+            {% endif %}
+            <label>Siège <input name="seat" required></label>
+            <label>Client <input name="customer"></label>
+            <div style="margin-top:12px"><button class="btn" type="submit">Réserver</button></div>
+          </form>
+          <p class="muted" style="margin-top:12px">Assurez-vous que la séance existe avant de réserver.</p>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+    const listEl = document.getElementById('reservations');
+    async function load(){
+      listEl.innerHTML = '<li class="muted">Chargement...</li>'
+      const res = await fetch('/reservations');
+      const data = await res.json();
+      listEl.innerHTML = '';
+      data.forEach(r => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>#${r.id}</strong><div class="muted">session:${r.session_id} • seat:${r.seat} • client:${r.customer || ''}</div>`;
+        listEl.appendChild(li);
+      })
+    }
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const f = e.target;
+      const body = {session_id: Number(f.session_id.value), seat: f.seat.value, customer: f.customer.value || null};
+      const res = await fetch('/reserve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.status===201){ f.reset(); load(); } else { alert('Erreur') }
+    })
+    load();
+    </script>
+  </body>
+</html>
